@@ -60,6 +60,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import java.math.BigDecimal
+import kotlin.time.Duration.Companion.milliseconds
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -137,14 +138,14 @@ private fun ShopApp(darkTheme: Boolean, onDarkThemeChange: (Boolean) -> Unit) {
 
     LaunchedEffect(message) {
         if (message != null) {
-            delay(3000)
+            delay(3000.milliseconds)
             message = null
         }
     }
 
     LaunchedEffect(alertMessage) {
         val detail = alertMessage ?: return@LaunchedEffect
-        withTimeoutOrNull(10_000) {
+        withTimeoutOrNull(10_000.milliseconds) {
             snackbarHostState.showSnackbar(detail, duration = SnackbarDuration.Indefinite)
         }
         alertMessage = null
@@ -170,10 +171,12 @@ private fun ShopApp(darkTheme: Boolean, onDarkThemeChange: (Boolean) -> Unit) {
                 }
             }
         }) { padding ->
-            Column(Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .padding(horizontal = 16.dp)) {
+            Column(
+                Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+                    .padding(horizontal = 16.dp)
+            ) {
                 Spacer(Modifier.height(20.dp))
                 Text(
                     "Online Shop",
@@ -695,9 +698,11 @@ private fun CartScreen(
         if (cart.isEmpty()) Text("Your cart is empty. Add a product to begin.")
         else {
             cart.forEach { line ->
-                ElevatedCard(Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 8.dp)) {
+                ElevatedCard(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 8.dp)
+                ) {
                     Row(
                         Modifier
                             .fillMaxWidth()
@@ -768,9 +773,11 @@ private fun OrdersScreen(orders: List<ShopOrder>, busy: Boolean, onCancel: (Int)
 private fun PreviewScreen(content: @Composable () -> Unit) {
     OnlineShopTheme {
         Surface(Modifier.fillMaxSize()) {
-            Column(Modifier
-                .fillMaxSize()
-                .padding(16.dp)) {
+            Column(
+                Modifier
+                    .fillMaxSize()
+                    .padding(16.dp)
+            ) {
                 Spacer(Modifier.height(20.dp))
                 Text(
                     "Online Shop",
