@@ -1,6 +1,11 @@
-package com.example.onlineshop
+package com.example.onlineshop.data.remote
 
 import android.os.Build
+import com.example.onlineshop.domain.model.CartLine
+import com.example.onlineshop.domain.model.LoginResult
+import com.example.onlineshop.domain.model.OrderStatus
+import com.example.onlineshop.domain.model.Product
+import com.example.onlineshop.domain.model.ShopOrder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -9,19 +14,8 @@ import java.io.IOException
 import java.math.BigDecimal
 import java.net.HttpURLConnection
 import java.net.URL
+import java.time.LocalDate
 import java.util.UUID
-
-data class Product(
-    val id: Int,
-    val name: String,
-    val price: String,
-    val stock: Int,
-    val sku: String
-)
-
-data class CartLine(val product: Product, val quantity: Int)
-data class ShopOrder(val id: Int, val total: String, val status: String, val date: String)
-data class LoginResult(val token: String, val refreshToken: String?, val requiresMfa: Boolean)
 
 class ShopApi {
     private val host = if (
@@ -136,7 +130,7 @@ class ShopApi {
         return (0 until items.length()).map { index ->
             val item = items.getJSONObject(index)
             Product(
-                item.getInt("id"), item.getString("name"), item.getString("price"),
+                item.getInt("id"), item.getString("name"), BigDecimal(item.getString("price")),
                 item.getInt("stockQuantity"), item.optString("sku")
             )
         }
@@ -169,8 +163,8 @@ class ShopApi {
         return (0 until items.length()).map { index ->
             val item = items.getJSONObject(index)
             ShopOrder(
-                item.getInt("id"), item.getString("totalPrice"),
-                item.getString("status"), item.optString("orderDate")
+                item.getInt("id"), BigDecimal(item.getString("totalPrice")),
+                OrderStatus(item.getString("status")), LocalDate.parse(item.getString("orderDate").take(10))
             )
         }
     }
@@ -182,7 +176,7 @@ class ShopApi {
                 JSONObject()
                     .put("productId", line.product.id)
                     .put("quantity", line.quantity)
-                    .put("price", BigDecimal(line.product.price))
+                    .put("price", line.product.price)
             )
         }
         request(
