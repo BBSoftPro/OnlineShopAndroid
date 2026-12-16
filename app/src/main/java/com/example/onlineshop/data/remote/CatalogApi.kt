@@ -9,8 +9,10 @@ class CatalogApi(private val client: ApiClient) {
             .getJSONObject("result").getJSONArray("products")
         return (0 until items.length()).map { index ->
             val item = items.getJSONObject(index)
-            Product(item.getInt("id"), item.getString("name"), BigDecimal(item.getString("price")),
-                item.getInt("stockQuantity"), item.optString("sku"))
+            Product(
+                item.getInt("id"), item.getString("name"), BigDecimal(item.getString("price")),
+                item.getInt("stockQuantity"), item.optString("sku")
+            )
         }
     }
 }

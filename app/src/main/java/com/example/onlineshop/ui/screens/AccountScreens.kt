@@ -127,3 +127,31 @@ fun MfaSettingsScreen(
     }
 }
 
+@Preview(name = "More", showBackground = true)
+@Composable
+fun MoreScreenPreview() {
+    PreviewScreen {
+        MoreScreen({}, {}, {}, {})
+    }
+}
+@Preview(name = "Profile", showBackground = true)
+@Composable
+fun ProfileScreenPreview() {
+    PreviewScreen {
+        ProfileScreen("shop-user", {})
+    }
+}
+@Preview(name = "Settings", showBackground = true)
+@Composable
+fun SettingsScreenPreview() {
+    PreviewScreen {
+        SettingsScreen(false, {}, false, false, {}, {})
+    }
+}
+@Preview(name = "MFA settings", showBackground = true)
+@Composable
+fun MfaSettingsScreenPreview() {
+    PreviewScreen {
+        MfaSettingsScreen(true, "", {}, false, {}, {})
+    }
+}

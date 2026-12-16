@@ -43,10 +43,12 @@ class ApiClient {
             val responseText =
                 (if (connection.responseCode in 200..299) connection.inputStream else connection.errorStream)
                     ?.bufferedReader()?.use { it.readText() }.orEmpty()
-            val response = if (responseText.startsWith("{")) JSONObject(responseText) else JSONObject()
+            val response =
+                if (responseText.startsWith("{")) JSONObject(responseText) else JSONObject()
             if (connection.responseCode !in 200..299) {
-                throw IllegalStateException(response.optString("message")
-                    .ifBlank { "Request failed (${connection.responseCode})" })
+                throw IllegalStateException(
+                    response.optString("message")
+                        .ifBlank { "Request failed (${connection.responseCode})" })
             }
             response
         } catch (error: IOException) {

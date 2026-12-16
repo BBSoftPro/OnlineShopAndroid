@@ -18,7 +18,10 @@ data class SettingsUiState(
     val message: String? = null
 )
 
-class SettingsViewModel(private val repository: AccountRepository, private val session: SessionViewModel) : ViewModel() {
+class SettingsViewModel(
+    private val repository: AccountRepository,
+    private val session: SessionViewModel
+) : ViewModel() {
     private val state = MutableStateFlow(SettingsUiState())
     val uiState = state.asStateFlow()
     private var ticket: String? = null
@@ -27,11 +30,12 @@ class SettingsViewModel(private val repository: AccountRepository, private val s
         state.update { it.copy(mfaEnabled = repository.mfaStatus(session.requireToken())) }
     }
 
-    fun requestChange(enabled: Boolean, onRequested: () -> Unit) = runAction("Could not send verification code") {
-        ticket = repository.sendSettingsOtp(session.requireToken())
-        state.update { it.copy(pendingMfaEnabled = enabled, code = "") }
-        onRequested()
-    }
+    fun requestChange(enabled: Boolean, onRequested: () -> Unit) =
+        runAction("Could not send verification code") {
+            ticket = repository.sendSettingsOtp(session.requireToken())
+            state.update { it.copy(pendingMfaEnabled = enabled, code = "") }
+            onRequested()
+        }
 
     fun updateCode(value: String) = state.update { it.copy(code = value) }
 
@@ -44,16 +48,24 @@ class SettingsViewModel(private val repository: AccountRepository, private val s
         }
         runAction("Could not change two-factor setting") {
             val token = session.requireToken()
-            val verification = repository.verifySettingsOtp(token, currentTicket, state.value.code.trim())
+            val verification =
+                repository.verifySettingsOtp(token, currentTicket, state.value.code.trim())
             val result = repository.setMfaStatus(token, enabled, verification)
             ticket = null
-            state.update { it.copy(mfaEnabled = result, pendingMfaEnabled = null, code = "",
-                message = if (result) "Two-factor authentication enabled" else "Two-factor authentication disabled") }
+            state.update {
+                it.copy(
+                    mfaEnabled = result, pendingMfaEnabled = null, code = "",
+                    message = if (result) "Two-factor authentication enabled" else "Two-factor authentication disabled"
+                )
+            }
             onVerified()
         }
     }
 
-    fun clear() { ticket = null; state.value = SettingsUiState() }
+    fun clear() {
+        ticket = null; state.value = SettingsUiState()
+    }
+
     fun clearAlert() = state.update { it.copy(alert = null) }
     fun clearMessage() = state.update { it.copy(message = null) }
 
@@ -61,10 +73,15 @@ class SettingsViewModel(private val repository: AccountRepository, private val s
         if (state.value.isBusy) return
         viewModelScope.launch {
             state.update { it.copy(isBusy = true, alert = null) }
-            try { block() }
-            catch (e: CancellationException) { throw e }
-            catch (e: Exception) { state.update { it.copy(alert = e.message ?: fallback) } }
-            finally { state.update { it.copy(isBusy = false) } }
+            try {
+                block()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                state.update { it.copy(alert = e.message ?: fallback) }
+            } finally {
+                state.update { it.copy(isBusy = false) }
+            }
         }
     }
 }

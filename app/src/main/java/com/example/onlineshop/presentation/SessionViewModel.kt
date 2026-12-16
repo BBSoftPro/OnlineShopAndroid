@@ -86,10 +86,15 @@ class SessionViewModel(private val repository: AuthenticationRepository) : ViewM
         if (state.value.isBusy) return
         viewModelScope.launch {
             state.update { it.copy(isBusy = true, alert = null) }
-            try { block() }
-            catch (e: CancellationException) { throw e }
-            catch (e: Exception) { state.update { it.copy(alert = e.message ?: fallback) } }
-            finally { state.update { it.copy(isBusy = false) } }
+            try {
+                block()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                state.update { it.copy(alert = e.message ?: fallback) }
+            } finally {
+                state.update { it.copy(isBusy = false) }
+            }
         }
     }
 }

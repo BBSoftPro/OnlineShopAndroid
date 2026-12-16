@@ -16,24 +16,34 @@ data class CatalogUiState(
     val alert: String? = null
 )
 
-class CatalogViewModel(private val repository: CatalogRepository, private val session: SessionViewModel) : ViewModel() {
+class CatalogViewModel(
+    private val repository: CatalogRepository,
+    private val session: SessionViewModel
+) : ViewModel() {
     private val state = MutableStateFlow(CatalogUiState())
     val uiState = state.asStateFlow()
 
     fun load(onLoaded: (List<Product>) -> Unit) {
         if (state.value.isBusy) return
+        state.update { it.copy(isBusy = true, alert = null) }
         viewModelScope.launch {
-            state.update { it.copy(isBusy = true, alert = null) }
             try {
                 val products = repository.products(session.requireToken())
                 state.update { it.copy(products = products) }
                 onLoaded(products)
-            } catch (e: CancellationException) { throw e }
-            catch (e: Exception) { state.update { it.copy(alert = e.message ?: "Could not refresh products") } }
-            finally { state.update { it.copy(isBusy = false) } }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                state.update { it.copy(alert = e.message ?: "Could not refresh products") }
+            } finally {
+                state.update { it.copy(isBusy = false) }
+            }
         }
     }
 
-    fun clear() { state.value = CatalogUiState() }
+    fun clear() {
+        state.value = CatalogUiState()
+    }
+
     fun clearAlert() = state.update { it.copy(alert = null) }
 }

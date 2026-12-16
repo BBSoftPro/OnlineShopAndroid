@@ -4,8 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.onlineshop.domain.model.CartLine
 import com.example.onlineshop.domain.model.ShopOrder
-import com.example.onlineshop.domain.repository.OrdersRepository
 import com.example.onlineshop.domain.repository.CartRepository
+import com.example.onlineshop.domain.repository.OrdersRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -33,7 +33,12 @@ class OrdersViewModel(
 
     fun cancel(id: Int) = runAction("Could not cancel order") {
         repository.cancelOrder(session.requireToken(), id)
-        state.update { it.copy(orders = repository.orders(session.requireToken()), message = "Order cancelled") }
+        state.update {
+            it.copy(
+                orders = repository.orders(session.requireToken()),
+                message = "Order cancelled"
+            )
+        }
     }
 
     fun place(lines: List<CartLine>, onPlaced: () -> Unit) {
@@ -43,16 +48,27 @@ class OrdersViewModel(
             repository.createOrder(token, lines)
             onPlaced()
             state.update { it.copy(message = "Order placed successfully") }
-            try { cartRepository.replaceCart(token, emptyList()) }
-            catch (e: CancellationException) { throw e }
-            catch (e: Exception) { state.update { it.copy(alert = "Order was placed, but the saved cart could not be cleared") } }
-            try { state.update { it.copy(orders = repository.orders(token)) } }
-            catch (e: CancellationException) { throw e }
-            catch (e: Exception) { state.update { it.copy(alert = "Order was placed, but the order list could not be refreshed") } }
+            try {
+                cartRepository.replaceCart(token, emptyList())
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                state.update { it.copy(alert = "Order was placed, but the saved cart could not be cleared") }
+            }
+            try {
+                state.update { it.copy(orders = repository.orders(token)) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                state.update { it.copy(alert = "Order was placed, but the order list could not be refreshed") }
+            }
         }
     }
 
-    fun clear() { state.value = OrdersUiState() }
+    fun clear() {
+        state.value = OrdersUiState()
+    }
+
     fun clearAlert() = state.update { it.copy(alert = null) }
     fun clearMessage() = state.update { it.copy(message = null) }
 
@@ -60,10 +76,15 @@ class OrdersViewModel(
         if (state.value.isBusy) return
         viewModelScope.launch {
             state.update { it.copy(isBusy = true, alert = null) }
-            try { block() }
-            catch (e: CancellationException) { throw e }
-            catch (e: Exception) { state.update { it.copy(alert = e.message ?: fallback) } }
-            finally { state.update { it.copy(isBusy = false) } }
+            try {
+                block()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                state.update { it.copy(alert = e.message ?: fallback) }
+            } finally {
+                state.update { it.copy(isBusy = false) }
+            }
         }
     }
 }

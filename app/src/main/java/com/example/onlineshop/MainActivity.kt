@@ -32,7 +32,13 @@ class MainActivity : ComponentActivity() {
         FeatureFactory { CartViewModel(container.cartRepository, session) }
     }
     private val orders: OrdersViewModel by viewModels {
-        FeatureFactory { OrdersViewModel(container.ordersRepository, container.cartRepository, session) }
+        FeatureFactory {
+            OrdersViewModel(
+                container.ordersRepository,
+                container.cartRepository,
+                session
+            )
+        }
     }
     private val settings: SettingsViewModel by viewModels {
         FeatureFactory { SettingsViewModel(container.accountRepository, session) }
@@ -45,13 +51,16 @@ class MainActivity : ComponentActivity() {
             var darkThemeOverride by rememberSaveable { mutableStateOf<Boolean?>(null) }
             val darkTheme = darkThemeOverride ?: isSystemInDarkTheme()
             OnlineShopTheme(darkTheme = darkTheme) {
-                ShopApp(session, catalog, cart, orders, settings, darkTheme) { darkThemeOverride = it }
+                ShopApp(session, catalog, cart, orders, settings, darkTheme) {
+                    darkThemeOverride = it
+                }
             }
         }
     }
 }
 
-private class FeatureFactory(private val createViewModel: () -> ViewModel) : ViewModelProvider.Factory {
+private class FeatureFactory(private val createViewModel: () -> ViewModel) :
+    ViewModelProvider.Factory {
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         val model = createViewModel()

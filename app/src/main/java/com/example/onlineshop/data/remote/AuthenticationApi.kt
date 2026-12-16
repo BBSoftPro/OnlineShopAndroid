@@ -6,7 +6,8 @@ import org.json.JSONObject
 class AuthenticationApi(private val client: ApiClient) {
     suspend fun login(userName: String, password: String): LoginResult {
         val body = JSONObject().put("userName", userName).put("password", password)
-        val result = client.request("POST", "${client.identity}/auth/login", body = body).getJSONObject("result")
+        val result = client.request("POST", "${client.identity}/auth/login", body = body)
+            .getJSONObject("result")
         return result.toLoginResult()
     }
 
@@ -22,18 +23,21 @@ class AuthenticationApi(private val client: ApiClient) {
     }
 
     suspend fun logout(refreshToken: String) {
-        client.request("POST", "${client.identity}/auth/logout",
-            body = JSONObject().put("refreshToken", refreshToken))
+        client.request(
+            "POST", "${client.identity}/auth/logout",
+            body = JSONObject().put("refreshToken", refreshToken)
+        )
     }
 
     private suspend fun sendOtp(token: String, type: String): String = client.request(
         "POST", "${client.identity}/auth/send-otp", token, JSONObject().put("type", type)
     ).getString("ticketId")
 
-    private suspend fun verifyOtp(token: String, ticketId: String, code: String): String = client.request(
-        "POST", "${client.identity}/auth/verify-otp", token,
-        JSONObject().put("otpId", ticketId).put("code", code)
-    ).getString("verificationId")
+    private suspend fun verifyOtp(token: String, ticketId: String, code: String): String =
+        client.request(
+            "POST", "${client.identity}/auth/verify-otp", token,
+            JSONObject().put("otpId", ticketId).put("code", code)
+        ).getString("verificationId")
 }
 
 internal fun JSONObject.toLoginResult() = LoginResult(
