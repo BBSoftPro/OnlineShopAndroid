@@ -2,7 +2,9 @@ package com.example.onlineshop.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -12,6 +14,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -24,30 +27,42 @@ fun LoginScreen(
     Column(
         Modifier
             .fillMaxWidth()
-            .verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+            .verticalScroll(rememberScrollState())
     ) {
-        Text("Sign in to shop", style = MaterialTheme.typography.titleLarge)
-        OutlinedTextField(
-            user,
-            onUser,
-            label = { Text("Username") },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth()
+        Spacer(Modifier.height(20.dp))
+        Text(
+            "Online Shop",
+            style = MaterialTheme.typography.headlineMedium,
+            fontWeight = FontWeight.Bold
         )
-        OutlinedTextField(
-            password,
-            onPassword,
-            label = { Text("Password") },
-            singleLine = true,
-            visualTransformation = PasswordVisualTransformation(),
-            modifier = Modifier.fillMaxWidth()
+        Text(
+            "Browse, choose, and order",
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        Button(
-            onClick = onLogin,
-            enabled = !busy,
-            modifier = Modifier.fillMaxWidth()
-        ) { Text("Sign in") }
+        Spacer(Modifier.height(14.dp))
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text("Sign in to shop", style = MaterialTheme.typography.titleLarge)
+            OutlinedTextField(
+                user,
+                onUser,
+                label = { Text("Username") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+            OutlinedTextField(
+                password,
+                onPassword,
+                label = { Text("Password") },
+                singleLine = true,
+                visualTransformation = PasswordVisualTransformation(),
+                modifier = Modifier.fillMaxWidth()
+            )
+            Button(
+                onClick = onLogin,
+                enabled = !busy,
+                modifier = Modifier.fillMaxWidth()
+            ) { Text("Sign in") }
+        }
     }
 }
 

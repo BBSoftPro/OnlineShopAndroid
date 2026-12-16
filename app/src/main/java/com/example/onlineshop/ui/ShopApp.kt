@@ -32,7 +32,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.onlineshop.presentation.CartViewModel
 import com.example.onlineshop.presentation.CatalogViewModel
@@ -126,17 +125,6 @@ fun ShopApp(
                 .fillMaxSize()
                 .padding(padding)
                 .padding(horizontal = 16.dp)) {
-                Spacer(Modifier.height(20.dp))
-                Text(
-                    "Online Shop",
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.Bold
-                )
-                Text(
-                    "Browse, choose, and order",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Spacer(Modifier.height(14.dp))
                 (cart.message ?: orders.message ?: settings.message)?.let {
                     Text(it, color = MaterialTheme.colorScheme.primary)
                     Spacer(Modifier.height(12.dp))
